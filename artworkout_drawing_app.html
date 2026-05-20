@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ArtPath</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#0D0D0D;--bg2:#161616;--bg3:#1E1E1E;--bg4:#252525;
+--acc:#F5A623;--acc2:#E8654A;--acc3:#7B68EE;
+--txt:#F0EDE8;--txt2:#A09A94;--txt3:#6B6560;
+--brd:#2A2A2A;--brd2:#333;
+--green:#4CAF7D;--blue:#5B9CF6;--pink:#F06292;
+--font:'DM Sans',sans-serif;--display:'Playfair Display',serif;
+--r:12px;--r2:18px;--r3:24px;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.app{max-width:420px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;overflow:hidden}
+
+/* NAV */
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:420px;max-width:100%;background:var(--bg2);border-top:1px solid var(--brd);display:flex;align-items:center;justify-content:space-around;padding:10px 0 18px;z-index:100}
+.nav-btn{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;color:var(--txt3);cursor:pointer;padding:6px 14px;border-radius:var(--r);transition:all .2s;font-family:var(--font)}
+.nav-btn.active{color:var(--acc)}
+.nav-btn i{font-size:20px}
+.nav-btn span{font-size:10px;font-weight:500;letter-spacing:.5px;text-transform:uppercase}
+.nav-center{background:var(--acc);width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid var(--bg);box-shadow:0 0 0 2px var(--acc);cursor:pointer;transition:transform .2s}
+.nav-center:active{transform:scale(.94)}
+.nav-center i{font-size:22px;color:#000}
+
+/* SCREENS */
+.screen{display:none;min-height:calc(100vh - 72px);padding-bottom:80px;animation:fadeUp .3s ease}
+.screen.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* HEADER */
+.header{padding:20px 20px 12px;display:flex;align-items:center;justify-content:space-between}
+.header-title{font-family:var(--display);font-size:26px;font-weight:700;background:linear-gradient(135deg,var(--acc),var(--acc2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header-sub{font-size:13px;color:var(--txt2);margin-top:2px}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--acc3),var(--acc2));display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;color:#fff;cursor:pointer}
+
+/* STREAK BANNER */
+.streak-banner{margin:0 20px 16px;background:linear-gradient(135deg,#2A1F0A,#1A1508);border:1px solid #3A2A10;border-radius:var(--r2);padding:14px 16px;display:flex;align-items:center;gap:12px}
+.streak-flame{font-size:32px;filter:drop-shadow(0 0 8px #F5A623)}
+.streak-info{flex:1}
+.streak-num{font-family:var(--display);font-size:22px;font-weight:700;color:var(--acc)}
+.streak-label{font-size:12px;color:var(--txt2);margin-top:1px}
+.streak-days{display:flex;gap:5px;margin-top:8px}
+.streak-day{width:28px;height:28px;border-radius:8px;background:var(--bg3);border:1px solid var(--brd);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--txt3);font-weight:500}
+.streak-day.done{background:#2A1F0A;border-color:#F5A623;color:var(--acc)}
+.streak-day.today{background:var(--acc);border-color:var(--acc);color:#000}
+
+/* SECTION TITLE */
+.section-title{padding:0 20px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.section-title h3{font-size:14px;font-weight:600;color:var(--txt);text-transform:uppercase;letter-spacing:.8px}
+.section-title a{font-size:12px;color:var(--acc);text-decoration:none;cursor:pointer}
+
+/* DAILY CHALLENGE */
+.daily-card{margin:0 20px 20px;background:linear-gradient(135deg,#1A1030,#0D1828);border:1px solid #2A2040;border-radius:var(--r2);padding:16px;position:relative;overflow:hidden;cursor:pointer}
+.daily-card::before{content:'';position:absolute;top:-20px;right:-20px;width:100px;height:100px;background:radial-gradient(circle,rgba(123,104,238,.3),transparent);border-radius:50%}
+.daily-badge{background:var(--acc3);color:#fff;font-size:10px;font-weight:600;padding:3px 10px;border-radius:20px;display:inline-block;margin-bottom:8px;letter-spacing:.5px}
+.daily-title{font-family:var(--display);font-size:20px;color:var(--txt);margin-bottom:4px}
+.daily-meta{font-size:12px;color:var(--txt2);display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.daily-meta span{display:flex;align-items:center;gap:4px}
+.daily-sketch{height:80px;background:var(--bg3);border-radius:var(--r);display:flex;align-items:center;justify-content:center;margin-bottom:12px;overflow:hidden;position:relative}
+.sketch-art{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.daily-btn{background:var(--acc3);color:#fff;border:none;border-radius:var(--r);padding:10px 20px;font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;width:100%;transition:all .2s}
+.daily-btn:hover{filter:brightness(1.1)}
+
+/* HORIZONTAL SCROLL */
+.hscroll{display:flex;gap:12px;overflow-x:auto;padding:0 20px 4px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+
+/* LESSON CARDS */
+.lesson-card{min-width:160px;background:var(--bg3);border:1px solid var(--brd);border-radius:var(--r2);overflow:hidden;cursor:pointer;transition:transform .2s;position:relative}
+.lesson-card:active{transform:scale(.97)}
+.lesson-thumb{height:100px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.lesson-thumb svg{transition:transform .3s}
+.lesson-card:hover .lesson-thumb svg{transform:scale(1.08)}
+.lesson-locked{position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.lesson-locked i{font-size:20px;color:var(--txt2)}
+.lesson-locked span{font-size:10px;color:var(--txt2)}
+.lesson-info{padding:10px 12px}
+.lesson-cat{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px}
+.lesson-name{font-size:13px;font-weight:600;color:var(--txt);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lesson-meta{display:flex;align-items:center;justify-content:space-between}
+.diff-dots{display:flex;gap:3px}
+.diff-dot{width:6px;height:6px;border-radius:50%;background:var(--bg4)}
+.diff-dot.filled{background:var(--acc)}
+.lesson-dur{font-size:10px;color:var(--txt3)}
+.lesson-progress{height:3px;background:var(--brd);position:relative}
+.lesson-progress-bar{height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .5s ease}
+
+/* SKILL TREE */
+.skill-tree{padding:16px 20px}
+.skill-cat{margin-bottom:20px}
+.skill-cat-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.skill-cat-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.skill-cat-name{font-weight:600;font-size:15px}
+.skill-cat-prog{font-size:12px;color:var(--txt2)}
+.skill-nodes{display:flex;flex-wrap:wrap;gap:10px}
+.skill-node{background:var(--bg3);border:1px solid var(--brd);border-radius:var(--r2);padding:12px;flex:1;min-width:120px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.skill-node.unlocked{border-color:var(--acc);background:rgba(245,166,35,.06)}
+.skill-node.completed{border-color:var(--green);background:rgba(76,175,125,.06)}
+.skill-node.locked{opacity:.5;cursor:not-allowed}
+.skill-node-icon{font-size:24px;margin-bottom:6px;display:block}
+.skill-node-name{font-size:12px;font-weight:600;color:var(--txt);margin-bottom:3px}
+.skill-node-sub{font-size:10px;color:var(--txt3)}
+.skill-node-badge{position:absolute;top:8px;right:8px;font-size:16px}
+
+/* PROGRESS SCREEN */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 20px;margin-bottom:20px}
+.stat-card{background:var(--bg3);border:1px solid var(--brd);border-radius:var(--r2);padding:14px}
+.stat-num{font-family:var(--display);font-size:28px;font-weight:700;margin-bottom:2px}
+.stat-label{font-size:11px;color:var(--txt2);font-weight:500;text-transform:uppercase;letter-spacing:.5px}
+.stat-icon{font-size:20px;margin-bottom:6px}
+.xp-bar-wrap{margin:0 20px 20px}
+.xp-level{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.xp-level-badge{background:var(--acc);color:#000;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px}
+.xp-bar{height:8px;background:var(--bg3);border-radius:4px;overflow:hidden}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:4px;transition:width 1s ease}
+.xp-labels{display:flex;justify-content:space-between;margin-top:5px;font-size:10px;color:var(--txt3)}
+
+.achievements{padding:0 20px;margin-bottom:20px}
+.achievement{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg3);border:1px solid var(--brd);border-radius:var(--r);margin-bottom:8px;transition:all .2s}
+.achievement.earned{border-color:var(--acc);background:rgba(245,166,35,.04)}
+.ach-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.ach-info{flex:1}
+.ach-name{font-size:13px;font-weight:600;margin-bottom:2px}
+.ach-desc{font-size:11px;color:var(--txt2)}
+.ach-check{font-size:18px;color:var(--acc)}
+
+/* GALLERY */
+.gallery-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:0}
+.gallery-item{aspect-ratio:1;background:var(--bg3);cursor:pointer;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center}
+.gallery-item:hover .gallery-overlay{opacity:1}
+.gallery-overlay{position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;opacity:0;transition:opacity .2s}
+.gallery-overlay span{font-size:12px;font-weight:600;color:#fff}
+.gallery-add{border:2px dashed var(--brd2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--txt3);cursor:pointer;transition:all .2s}
+.gallery-add:hover{border-color:var(--acc);color:var(--acc)}
+.gallery-add i{font-size:28px}
+.gallery-add span{font-size:12px;font-weight:500}
+.gallery-filter{display:flex;gap:8px;padding:12px 20px 16px;overflow-x:auto;scrollbar-width:none}
+.gf-btn{background:var(--bg3);border:1px solid var(--brd);color:var(--txt2);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;transition:all .2s;font-family:var(--font)}
+.gf-btn.active{background:var(--acc);border-color:var(--acc);color:#000}
+
+/* LESSON DETAIL / CANVAS */
+.lesson-detail{position:fixed;inset:0;background:var(--bg);z-index:200;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .35s cubic-bezier(.4,0,.2,1)}
+.lesson-detail.open{transform:translateX(0)}
+.ld-header{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--brd);flex-shrink:0}
+.back-btn{width:36px;height:36px;border-radius:10px;background:var(--bg3);border:1px solid var(--brd);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--txt)}
+.ld-title{flex:1}
+.ld-title h2{font-size:16px;font-weight:600}
+.ld-title p{font-size:11px;color:var(--txt2);margin-top:1px}
+.ld-steps{display:flex;align-items:center;gap:6px}
+.step-pip{width:8px;height:8px;border-radius:50%;background:var(--brd2);transition:all .3s}
+.step-pip.active{background:var(--acc);width:20px;border-radius:4px}
+.step-pip.done{background:var(--green)}
+
+/* CANVAS AREA */
+.canvas-area{flex:1;position:relative;overflow:hidden;background:#111}
+.canvas-ref{width:100%;height:100%;object-fit:contain;position:absolute;inset:0}
+.canvas-wrap{width:100%;height:100%;position:absolute;inset:0}
+canvas{width:100%;height:100%;cursor:crosshair;touch-action:none}
+.canvas-overlay-svg{position:absolute;inset:0;pointer-events:none;opacity:.35}
+.tool-opacity{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.7);border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:6px;backdrop-filter:blur(8px)}
+.tool-opacity label{font-size:10px;color:var(--txt2);font-weight:500}
+.tool-opacity input[type=range]{width:80px;accent-color:var(--acc)}
+.step-instruction{position:absolute;bottom:12px;left:12px;right:60px;background:rgba(0,0,0,.8);border-radius:var(--r);padding:10px 12px;backdrop-filter:blur(8px);pointer-events:none}
+.step-num{font-size:10px;color:var(--acc);font-weight:600;text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px}
+.step-text{font-size:13px;color:var(--txt);line-height:1.4}
+
+/* CANVAS TOOLBAR */
+.canvas-toolbar{display:flex;align-items:center;gap:6px;padding:10px 16px;background:var(--bg2);border-top:1px solid var(--brd);flex-shrink:0}
+.tool-btn{width:36px;height:36px;border-radius:10px;background:var(--bg3);border:1px solid var(--brd);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--txt2);transition:all .2s;font-size:16px}
+.tool-btn.active{background:rgba(245,166,35,.15);border-color:var(--acc);color:var(--acc)}
+.color-dots{display:flex;gap:5px;flex:1;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.color-dot{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:transform .15s;flex-shrink:0}
+.color-dot.active{border-color:#fff;transform:scale(1.2)}
+.size-btn{width:36px;height:36px;border-radius:10px;background:var(--bg3);border:1px solid var(--brd);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--txt2)}
+
+/* CANVAS BOTTOM */
+.canvas-bottom{display:flex;align-items:center;gap:10px;padding:10px 16px 20px;background:var(--bg2);flex-shrink:0}
+.step-nav-btn{flex:1;padding:12px;border-radius:var(--r);font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+.step-prev{background:var(--bg3);border:1px solid var(--brd);color:var(--txt2)}
+.step-next{background:var(--acc);color:#000}
+.step-next:disabled{background:var(--bg3);color:var(--txt3);cursor:not-allowed}
+.clear-btn{width:40px;height:40px;border-radius:var(--r);background:rgba(232,101,74,.1);border:1px solid rgba(232,101,74,.3);color:var(--acc2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px}
+
+/* COMPLETE OVERLAY */
+.complete-overlay{position:absolute;inset:0;background:rgba(13,13,13,.95);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:10;animation:fadeUp .4s ease}
+.complete-overlay.show{display:flex}
+.complete-star{font-size:64px;animation:bounce .6s ease}
+@keyframes bounce{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+.complete-title{font-family:var(--display);font-size:28px;color:var(--acc);text-align:center}
+.complete-sub{font-size:14px;color:var(--txt2);text-align:center;max-width:260px;line-height:1.5}
+.complete-xp{background:rgba(245,166,35,.15);border:1px solid rgba(245,166,35,.3);border-radius:var(--r2);padding:10px 24px;font-size:18px;font-weight:700;color:var(--acc)}
+.complete-btns{display:flex;gap:10px;width:90%}
+.complete-btn{flex:1;padding:13px;border-radius:var(--r);font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+.cb-gallery{background:var(--bg3);border:1px solid var(--brd);color:var(--txt2)}
+.cb-next{background:var(--acc);color:#000}
+
+/* CHIPS */
+.chips{display:flex;gap:8px;padding:8px 20px 12px;overflow-x:auto;scrollbar-width:none}
+.chip{background:var(--bg3);border:1px solid var(--brd);color:var(--txt2);border-radius:20px;padding:7px 16px;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;transition:all .2s;font-family:var(--font);flex-shrink:0}
+.chip.active{background:rgba(245,166,35,.12);border-color:var(--acc);color:var(--acc)}
+
+/* LESSON LIST */
+.lesson-list{padding:0 20px}
+.lesson-row{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg3);border:1px solid var(--brd);border-radius:var(--r);margin-bottom:8px;cursor:pointer;transition:all .2s}
+.lesson-row:active{transform:scale(.99)}
+.lesson-row.locked{opacity:.5;cursor:not-allowed}
+.lesson-row-thumb{width:52px;height:52px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.lesson-row-info{flex:1;min-width:0}
+.lesson-row-name{font-size:14px;font-weight:600;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lesson-row-meta{display:flex;align-items:center;gap:8px}
+.lesson-row-cat{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+.lesson-row-dur{font-size:11px;color:var(--txt3)}
+.lesson-row-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.xp-pill{background:rgba(245,166,35,.12);color:var(--acc);font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px}
+.done-check{font-size:18px;color:var(--green)}
+
+/* TOAST */
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-60px);background:var(--bg3);border:1px solid var(--brd);border-radius:var(--r);padding:12px 20px;font-size:13px;font-weight:500;z-index:999;transition:transform .3s ease;white-space:nowrap;max-width:90vw}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* LESSON DETAIL TABS */
+.ld-tabs{display:flex;border-bottom:1px solid var(--brd);flex-shrink:0}
+.ld-tab{flex:1;padding:12px;font-size:12px;font-weight:600;text-align:center;color:var(--txt3);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;font-family:var(--font)}
+.ld-tab.active{color:var(--acc);border-bottom-color:var(--acc)}
+.ld-content{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- HOME SCREEN -->
+  <div class="screen active" id="screen-home">
+    <div class="header">
+      <div>
+        <div class="header-title">ArtPath</div>
+        <div class="header-sub">Your creative journey</div>
+      </div>
+      <div class="avatar">AL</div>
+    </div>
+
+    <!-- Streak Banner -->
+    <div class="streak-banner">
+      <div class="streak-flame">🔥</div>
+      <div class="streak-info">
+        <div class="streak-num">7 Day Streak!</div>
+        <div class="streak-label">Keep drawing every day</div>
+        <div class="streak-days">
+          <div class="streak-day done">M</div>
+          <div class="streak-day done">T</div>
+          <div class="streak-day done">W</div>
+          <div class="streak-day done">T</div>
+          <div class="streak-day done">F</div>
+          <div class="streak-day done">S</div>
+          <div class="streak-day today">S</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Daily Challenge -->
+    <div class="section-title"><h3>Today's Challenge</h3></div>
+    <div class="daily-card" onclick="openLesson('daily')">
+      <div class="daily-badge">⚡ DAILY</div>
+      <div class="daily-title">Flowing Hair Portrait</div>
+      <div class="daily-meta">
+        <span><i class="fas fa-clock"></i> 15 min</span>
+        <span><i class="fas fa-star"></i> 200 XP</span>
+        <span><i class="fas fa-fire"></i> Streak reward</span>
+      </div>
+      <div class="daily-sketch">
+        <svg viewBox="0 0 300 80" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+          <ellipse cx="150" cy="35" rx="28" ry="30" fill="none" stroke="#F5A623" stroke-width="1.5" opacity=".6"/>
+          <ellipse cx="150" cy="20" rx="30" ry="14" fill="none" stroke="#E8654A" stroke-width="1.5" opacity=".5"/>
+          <path d="M120 20 Q105 5 115 35 Q108 50 125 60" fill="none" stroke="#7B68EE" stroke-width="1.5" opacity=".6"/>
+          <path d="M180 20 Q195 5 185 35 Q192 50 175 60" fill="none" stroke="#7B68EE" stroke-width="1.5" opacity=".6"/>
+          <circle cx="140" cy="32" r="3" fill="#5B9CF6" opacity=".7"/>
+          <circle cx="160" cy="32" r="3" fill="#5B9CF6" opacity=".7"/>
+          <path d="M143 42 Q150 46 157 42" fill="none" stroke="#F5A623" stroke-width="1.5" opacity=".8"/>
+          <path d="M90 55 Q120 70 150 65 Q180 70 210 55" fill="none" stroke="#4CAF7D" stroke-width="1" opacity=".4" stroke-dasharray="3,3"/>
+        </svg>
+      </div>
+      <button class="daily-btn">Start Today's Challenge →</button>
+    </div>
+
+    <!-- Continue -->
+    <div class="section-title"><h3>Continue Learning</h3><a onclick="showScreen('lessons')">See all</a></div>
+    <div class="hscroll" id="continue-scroll"></div>
+
+    <!-- Featured -->
+    <div class="section-title" style="margin-top:16px"><h3>Popular This Week</h3></div>
+    <div class="hscroll" id="popular-scroll"></div>
+  </div>
+
+  <!-- LESSONS SCREEN -->
+  <div class="screen" id="screen-lessons">
+    <div class="header">
+      <div><div class="header-title">Lessons</div><div class="header-sub">Master your craft</div></div>
+    </div>
+    <div class="chips" id="lesson-chips"></div>
+    <div class="lesson-list" id="lesson-list"></div>
+  </div>
+
+  <!-- PROGRESS SCREEN -->
+  <div class="screen" id="screen-progress">
+    <div class="header">
+      <div><div class="header-title">Progress</div><div class="header-sub">Your artistic journey</div></div>
+    </div>
+    <div class="xp-bar-wrap">
+      <div class="xp-level">
+        <div><span style="font-size:16px;font-weight:600">Intermediate Artist</span><br><span style="font-size:11px;color:var(--txt2)">Level 8</span></div>
+        <div class="xp-level-badge">LVL 8</div>
+      </div>
+      <div class="xp-bar"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+      <div class="xp-labels"><span>2,400 XP</span><span>1,100 XP to next level</span><span>3,500 XP</span></div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon">🎨</div><div class="stat-num" style="color:var(--acc)">24</div><div class="stat-label">Lessons Done</div></div>
+      <div class="stat-card"><div class="stat-icon">🔥</div><div class="stat-num" style="color:var(--acc2)">7</div><div class="stat-label">Day Streak</div></div>
+      <div class="stat-card"><div class="stat-icon">⭐</div><div class="stat-num" style="color:var(--acc3)">2,400</div><div class="stat-label">Total XP</div></div>
+      <div class="stat-card"><div class="stat-icon">🏆</div><div class="stat-num" style="color:var(--green)">8</div><div class="stat-label">Achievements</div></div>
+    </div>
+    <div class="section-title"><h3>Skill Tree</h3></div>
+    <div class="skill-tree" id="skill-tree"></div>
+    <div class="section-title"><h3>Achievements</h3></div>
+    <div class="achievements" id="achievements"></div>
+  </div>
+
+  <!-- GALLERY SCREEN -->
+  <div class="screen" id="screen-gallery">
+    <div class="header">
+      <div><div class="header-title">Gallery</div><div class="header-sub">Your masterpieces</div></div>
+    </div>
+    <div class="gallery-filter" id="gallery-filter"></div>
+    <div class="gallery-grid" id="gallery-grid"></div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showScreen('home')" id="nav-home">
+      <i class="fas fa-home"></i><span>Home</span>
+    </button>
+    <button class="nav-btn" onclick="showScreen('lessons')" id="nav-lessons">
+      <i class="fas fa-book-open"></i><span>Learn</span>
+    </button>
+    <div class="nav-center" onclick="openLesson('quick')">
+      <i class="fas fa-pencil-alt"></i>
+    </div>
+    <button class="nav-btn" onclick="showScreen('progress')" id="nav-progress">
+      <i class="fas fa-chart-bar"></i><span>Progress</span>
+    </button>
+    <button class="nav-btn" onclick="showScreen('gallery')" id="nav-gallery">
+      <i class="fas fa-images"></i><span>Gallery</span>
+    </button>
+  </nav>
+
+  <!-- LESSON DETAIL PANEL -->
+  <div class="lesson-detail" id="lesson-detail">
+    <div class="ld-header">
+      <div class="back-btn" onclick="closeLesson()"><i class="fas fa-arrow-left"></i></div>
+      <div class="ld-title">
+        <h2 id="ld-title-text">Lesson Title</h2>
+        <p id="ld-meta-text">Step 1 of 5</p>
+      </div>
+      <div class="ld-steps" id="ld-steps"></div>
+    </div>
+    <div class="ld-tabs">
+      <div class="ld-tab active" onclick="switchTab('canvas')">Canvas</div>
+      <div class="ld-tab" onclick="switchTab('reference')">Reference</div>
+      <div class="ld-tab" onclick="switchTab('tips')">Tips</div>
+    </div>
+    <div class="ld-content">
+      <!-- Canvas Tab -->
+      <div id="tab-canvas" style="flex:1;display:flex;flex-direction:column;position:relative">
+        <div class="canvas-area" id="canvas-area">
+          <!-- Reference overlay SVG -->
+          <div class="canvas-overlay-svg" id="ref-overlay"></div>
+          <!-- Drawing canvas -->
+          <div class="canvas-wrap">
+            <canvas id="draw-canvas"></canvas>
+          </div>
+          <!-- Step instruction -->
+          <div class="step-instruction">
+            <div class="step-num" id="inst-step">Step 1</div>
+            <div class="step-text" id="inst-text">Start with a light oval for the head shape</div>
+          </div>
+          <!-- Opacity control -->
+          <div class="tool-opacity">
+            <label>Ref</label>
+            <input type="range" min="0" max="100" value="35" id="ref-opacity" oninput="updateRefOpacity(this.value)">
+          </div>
+          <!-- Complete overlay -->
+          <div class="complete-overlay" id="complete-overlay">
+            <div class="complete-star">🌟</div>
+            <div class="complete-title">Lesson Complete!</div>
+            <div class="complete-sub">Amazing work! You've mastered this drawing technique.</div>
+            <div class="complete-xp">+150 XP Earned!</div>
+            <div class="complete-btns">
+              <button class="complete-btn cb-gallery" onclick="saveToGallery()">Save to Gallery</button>
+              <button class="complete-btn cb-next" onclick="closeLesson()">Continue →</button>
+            </div>
+          </div>
+        </div>
+        <div class="canvas-toolbar">
+          <div class="tool-btn active" id="tool-pen" onclick="setTool('pen')" title="Pen"><i class="fas fa-pen"></i></div>
+          <div class="tool-btn" id="tool-brush" onclick="setTool('brush')" title="Brush"><i class="fas fa-paint-brush"></i></div>
+          <div class="tool-btn" id="tool-eraser" onclick="setTool('eraser')" title="Eraser"><i class="fas fa-eraser"></i></div>
+          <div class="color-dots" id="color-dots"></div>
+          <div style="display:flex;gap:4px">
+            <div class="size-btn" onclick="changeSize(-1)" title="Smaller"><i class="fas fa-minus"></i></div>
+            <div class="size-btn" onclick="changeSize(1)" title="Larger"><i class="fas fa-plus"></i></div>
+          </div>
+        </div>
+        <div class="canvas-bottom">
+          <div class="clear-btn" onclick="clearCanvas()" title="Clear"><i class="fas fa-trash"></i></div>
+          <button class="step-nav-btn step-prev" onclick="prevStep()" id="btn-prev">← Back</button>
+          <button class="step-nav-btn step-next" onclick="nextStep()" id="btn-next">Next Step →</button>
+        </div>
+      </div>
+      <!-- Reference Tab -->
+      <div id="tab-reference" style="display:none;padding:20px">
+        <div style="font-size:13px;color:var(--txt2);margin-bottom:16px;line-height:1.6" id="ref-desc"></div>
+        <div style="background:var(--bg3);border-radius:var(--r2);padding:20px;display:flex;align-items:center;justify-content:center;min-height:200px" id="ref-art"></div>
+      </div>
+      <!-- Tips Tab -->
+      <div id="tab-tips" style="display:none;padding:20px">
+        <div id="tips-list"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const LESSONS = [
+  {id:1,name:'Basic Oval Faces',cat:'portraits',color:'#E8654A',bg:'#2A1010',lvl:1,dur:'8 min',xp:80,done:true,steps:[
+    {inst:'Draw a light oval — slightly wider at the top than the bottom. This is your foundation.',svg:'<ellipse cx="50%" cy="50%" rx="35%" ry="42%" fill="none" stroke="#E8654A" stroke-width="2" stroke-dasharray="5,3"/>'},
+    {inst:'Add horizontal guidelines: one at 50% (eyes), one at 75% (nose), one at 87% (mouth).',svg:'<ellipse cx="50%" cy="50%" rx="35%" ry="42%" fill="none" stroke="#E8654A" stroke-width="1.5"/><line x1="15%" y1="50%" x2="85%" y2="50%" stroke="#5B9CF6" stroke-width="1" stroke-dasharray="4,3"/><line x1="15%" y1="75%" x2="85%" y2="75%" stroke="#5B9CF6" stroke-width="1" stroke-dasharray="4,3"/><line x1="15%" y1="87%" x2="85%" y2="87%" stroke="#5B9CF6" stroke-width="1" stroke-dasharray="4,3"/>'},
+    {inst:'Sketch two almond-shaped eyes on the eye line. Leave one eye-width gap between them.',svg:'<ellipse cx="50%" cy="50%" rx="35%" ry="42%" fill="none" stroke="#E8654A" stroke-width="1.5"/><line x1="15%" y1="50%" x2="85%" y2="50%" stroke="#5B9CF6" stroke-width="1" opacity=".4"/><ellipse cx="37%" cy="50%" rx="10%" ry="6%" fill="none" stroke="#F5A623" stroke-width="2"/><ellipse cx="63%" cy="50%" rx="10%" ry="6%" fill="none" stroke="#F5A623" stroke-width="2"/>'},
+    {inst:'Add a simple nose — two small curves at the nose line. Keep it minimal.',svg:'<ellipse cx="50%" cy="50%" rx="35%" ry="42%" fill="none" stroke="#E8654A" stroke-width="1.5"/><ellipse cx="37%" cy="50%" rx="10%" ry="6%" fill="none" stroke="#F5A623" stroke-width="1.5"/><ellipse cx="63%" cy="50%" rx="10%" ry="6%" fill="none" stroke="#F5A623" stroke-width="1.5"/><path d="M44% 75% Q50% 78% 56% 75%" fill="none" stroke="#7B68EE" stroke-width="2"/>'},
+    {inst:'Draw a gentle curved line for the mouth. Add a slight upturn at each corner.',svg:'<ellipse cx="50%" cy="50%" rx="35%" ry="42%" fill="none" stroke="#E8654A" stroke-width="1.5"/><ellipse cx="37%" cy="50%" rx="10%" ry="6%" fill="none" stroke="#F5A623" stroke-width="1.5"/><ellipse cx="63%" cy="50%" rx="10%" ry="6%" fill="none" stroke="#F5A623" stroke-width="1.5"/><path d="M44% 75% Q50% 78% 56% 75%" fill="none" stroke="#7B68EE" stroke-width="1.5"/><path d="M38% 87% Q50% 90% 62% 87%" fill="none" stroke="#4CAF7D" stroke-width="2"/>'}
+  ],tips:['Use very light pressure when sketching guidelines','The oval should be egg-shaped, not perfect circle','Eyes are usually halfway down the head','Practice the oval shape 10x before adding features']},
+  {id:2,name:'Shading Techniques',cat:'fundamentals',color:'#7B68EE',bg:'#12102A',lvl:1,dur:'12 min',xp:100,done:true,steps:[
+    {inst:'Draw a simple sphere outline. This is your practice object for all shading.',svg:'<circle cx="50%" cy="50%" r="38%" fill="none" stroke="#7B68EE" stroke-width="2"/>'},
+    {inst:'Identify your light source (upper left). Mark the highlight area with a small circle.',svg:'<circle cx="50%" cy="50%" r="38%" fill="none" stroke="#7B68EE" stroke-width="1.5"/><circle cx="34%" cy="35%" r="8%" fill="none" stroke="#F5A623" stroke-width="1.5" stroke-dasharray="3,2"/>'},
+    {inst:'Add light hatching lines on the shadow side (lower right). Keep strokes even.',svg:'<circle cx="50%" cy="50%" r="38%" fill="none" stroke="#7B68EE" stroke-width="1.5"/><circle cx="34%" cy="35%" r="8%" fill="none" stroke="#F5A623" stroke-width="1" opacity=".5"/><line x1="55%" y1="55%" x2="75%" y2="70%" stroke="#A09A94" stroke-width="1" opacity=".7"/><line x1="58%" y1="60%" x2="76%" y2="74%" stroke="#A09A94" stroke-width="1" opacity=".7"/><line x1="52%" y1="65%" x2="70%" y2="78%" stroke="#A09A94" stroke-width="1" opacity=".7"/>'},
+    {inst:'Cross-hatch over the first layer for deeper shadow. Build tone gradually.',svg:'<circle cx="50%" cy="50%" r="38%" fill="none" stroke="#7B68EE" stroke-width="1.5"/><line x1="55%" y1="55%" x2="75%" y2="70%" stroke="#A09A94" stroke-width="1" opacity=".5"/><line x1="58%" y1="60%" x2="76%" y2="74%" stroke="#A09A94" stroke-width="1" opacity=".5"/><line x1="62%" y1="57%" x2="78%" y2="67%" stroke="#6B6560" stroke-width="1" opacity=".7"/><line x1="65%" y1="62%" x2="80%" y2="72%" stroke="#6B6560" stroke-width="1" opacity=".7"/>'}
+  ],tips:['Never press hard — layers build tone','Shade in one direction first','Leave the highlight area completely white','Cast shadow is darker than form shadow']},
+  {id:3,name:'Cute Animals: Cat',cat:'animals',color:'#4CAF7D',bg:'#0A1A10',lvl:1,dur:'10 min',xp:90,done:false,steps:[
+    {inst:'Start with a big circle for the head. This will be the foundation of your cute cat.',svg:'<circle cx="50%" cy="48%" r="35%" fill="none" stroke="#4CAF7D" stroke-width="2" stroke-dasharray="6,3"/>'},
+    {inst:'Add two triangular ears on top of the circle. Round the corners slightly for cuteness.',svg:'<circle cx="50%" cy="48%" r="35%" fill="none" stroke="#4CAF7D" stroke-width="1.5"/><polygon points="32%,20% 22%,5% 42%,12%" fill="none" stroke="#F5A623" stroke-width="2"/><polygon points="68%,20% 58%,12% 78%,5%" fill="none" stroke="#F5A623" stroke-width="2"/>'},
+    {inst:'Draw two large round eyes for that adorable look. Add pupils and shine spots.',svg:'<circle cx="50%" cy="48%" r="35%" fill="none" stroke="#4CAF7D" stroke-width="1.5"/><circle cx="39%" cy="44%" r="11%" fill="none" stroke="#5B9CF6" stroke-width="2"/><circle cx="61%" cy="44%" r="11%" fill="none" stroke="#5B9CF6" stroke-width="2"/><circle cx="40%" cy="43%" r="5%" fill="#5B9CF6" opacity=".6"/><circle cx="62%" cy="43%" r="5%" fill="#5B9CF6" opacity=".6"/>'},
+    {inst:'Add a small triangular nose and curved mouth. Then whiskers — 3 on each side!',svg:'<circle cx="50%" cy="48%" r="35%" fill="none" stroke="#4CAF7D" stroke-width="1.5"/><circle cx="39%" cy="44%" r="11%" fill="none" stroke="#5B9CF6" stroke-width="1.5"/><circle cx="61%" cy="44%" r="11%" fill="none" stroke="#5B9CF6" stroke-width="1.5"/><polygon points="50%,54% 46%,58% 54%,58%" fill="none" stroke="#E8654A" stroke-width="1.5"/><path d="M30% 58% L46% 57%" stroke="#A09A94" stroke-width="1.5"/><path d="M30% 61% L46% 60%" stroke="#A09A94" stroke-width="1.5"/><path d="M54% 57% L70% 58%" stroke="#A09A94" stroke-width="1.5"/><path d="M54% 60% L70% 61%" stroke="#A09A94" stroke-width="1.5"/>'}
+  ],tips:['Big eyes = cuter! Make them 1/3 of the face','Soft angles make animals look friendly','Whiskers add so much character','Study real cats for accurate ear placement']},
+  {id:4,name:'Landscape Horizon',cat:'landscapes',color:'#5B9CF6',bg:'#0A1020',lvl:2,dur:'18 min',xp:140,done:false,locked:true,steps:[
+    {inst:'Draw a horizontal line 1/3 from the bottom. This is your horizon line.',svg:'<line x1="0" y1="67%" x2="100%" y2="67%" stroke="#5B9CF6" stroke-width="1.5" stroke-dasharray="6,3"/>'},
+    {inst:'Add mountain shapes — simple triangles with irregular edges above the horizon.',svg:'<line x1="0" y1="67%" x2="100%" y2="67%" stroke="#5B9CF6" stroke-width="1" opacity=".5"/><polygon points="10%,67% 28%,30% 46%,67%" fill="none" stroke="#7B68EE" stroke-width="2"/><polygon points="35%,67% 55%,20% 75%,67%" fill="none" stroke="#7B68EE" stroke-width="2"/><polygon points="65%,67% 80%,38% 95%,67%" fill="none" stroke="#7B68EE" stroke-width="1.5"/>'}
+  ],tips:['Horizon line placement determines perspective','Overlap mountains for depth','Value contrast separates sky from ground']},
+  {id:5,name:'Portrait Lighting',cat:'portraits',color:'#E8654A',bg:'#2A1010',lvl:2,dur:'20 min',xp:160,done:false,locked:true,steps:[
+    {inst:'Review the Rembrandt lighting setup. Light from 45° above and to one side.',svg:'<ellipse cx="50%" cy="55%" rx="30%" ry="38%" fill="none" stroke="#E8654A" stroke-width="2"/><circle cx="30%" cy="20%" r="8%" fill="none" stroke="#F5A623" stroke-width="2" stroke-dasharray="4,2"/><line x1="30%" y1="20%" x2="45%" y2="38%" stroke="#F5A623" stroke-width="1" stroke-dasharray="3,2" opacity=".6"/>'}
+  ],tips:['Study the 5 types of portrait lighting','The shadow side tells the story','Triangle of light on cheek = Rembrandt lighting']},
+  {id:6,name:'Expressive Trees',cat:'landscapes',color:'#4CAF7D',bg:'#0A1A10',lvl:1,dur:'12 min',xp:100,done:true,steps:[
+    {inst:'Draw the trunk — tapered, wider at base. Give it some curves for character.',svg:'<path d="M45% 95% Q48% 70% 46% 55% Q44% 40% 50% 20%" fill="none" stroke="#4CAF7D" stroke-width="3" stroke-linecap="round"/>'},
+    {inst:'Add main branches. They split and get thinner as they extend.',svg:'<path d="M45% 95% Q48% 70% 46% 55% Q44% 40% 50% 20%" fill="none" stroke="#4CAF7D" stroke-width="3" stroke-linecap="round"/><path d="M47% 45% Q35% 35% 25% 40%" fill="none" stroke="#4CAF7D" stroke-width="2" stroke-linecap="round"/><path d="M48% 38% Q55% 25% 65% 28%" fill="none" stroke="#4CAF7D" stroke-width="2" stroke-linecap="round"/>'},
+    {inst:'Add leaf clusters as organic blob shapes. Vary their sizes.',svg:'<path d="M45% 95% Q48% 70% 46% 55%" fill="none" stroke="#4CAF7D" stroke-width="2" stroke-linecap="round"/><ellipse cx="50%" cy="22%" rx="28%" ry="20%" fill="none" stroke="#4CAF7D" stroke-width="1.5" stroke-dasharray="5,3"/><ellipse cx="28%" cy="38%" rx="15%" ry="12%" fill="none" stroke="#4CAF7D" stroke-width="1.5" stroke-dasharray="4,3"/><ellipse cx="65%" cy="30%" rx="14%" ry="11%" fill="none" stroke="#4CAF7D" stroke-width="1.5" stroke-dasharray="4,3"/>'}
+  ],tips:['No two trees are identical','Thinner branches = younger/higher','Suggest leaves, dont draw each one','Dark inside, light outside for volume']},
+];
+
+const CATEGORIES = ['All','Portraits','Animals','Landscapes','Fundamentals'];
+const GALLERY_DATA = [
+  {name:'Basic Oval Face',cat:'portraits',color:'#E8654A',svg:'<ellipse cx="50%" cy="50%" rx="35%" ry="42%" fill="none" stroke="#E8654A" stroke-width="2"/><ellipse cx="37%" cy="50%" rx="10%" ry="6%" fill="none" stroke="#F5A623" stroke-width="1.5"/><ellipse cx="63%" cy="50%" rx="10%" ry="6%" fill="none" stroke="#F5A623" stroke-width="1.5"/><path d="M38% 87% Q50% 90% 62% 87%" fill="none" stroke="#4CAF7D" stroke-width="2"/>'},
+  {name:'Shaded Sphere',cat:'fundamentals',color:'#7B68EE',svg:'<circle cx="50%" cy="50%" r="40%" fill="none" stroke="#7B68EE" stroke-width="2"/><circle cx="34%" cy="35%" r="9%" fill="none" stroke="#F5A623" stroke-width="1.5" stroke-dasharray="3,2"/>'},
+  {name:'Expressive Oak',cat:'landscapes',color:'#4CAF7D',svg:'<path d="M50% 95% Q50% 60% 50% 30%" fill="none" stroke="#4CAF7D" stroke-width="3" stroke-linecap="round"/><ellipse cx="50%" cy="25%" rx="30%" ry="22%" fill="none" stroke="#4CAF7D" stroke-width="1.5"/>'},
+];
+const ACHIEVEMENTS = [
+  {icon:'🎨',name:'First Stroke',desc:'Complete your first lesson',earned:true,bg:'rgba(245,166,35,.15)'},
+  {icon:'🔥',name:'On Fire',desc:'7 day streak',earned:true,bg:'rgba(232,101,74,.15)'},
+  {icon:'⭐',name:'2000 Club',desc:'Earn 2000 XP',earned:true,bg:'rgba(123,104,238,.15)'},
+  {icon:'🦁',name:'Animal Kingdom',desc:'Complete 3 animal lessons',earned:false,bg:'rgba(76,175,125,.1)'},
+  {icon:'🏔️',name:'Landscape Artist',desc:'Master 5 landscape lessons',earned:false,bg:'rgba(91,156,246,.1)'},
+  {icon:'👤',name:'Portrait Master',desc:'Complete all portrait lessons',earned:false,bg:'rgba(232,101,74,.1)'},
+];
+const SKILLS = [
+  {name:'Portraits',icon:'👤',color:'#E8654A',bg:'rgba(232,101,74,.08)',nodes:[
+    {icon:'😶',name:'Basic Faces',sub:'2 lessons',status:'completed'},
+    {icon:'😊',name:'Expressions',sub:'3 lessons',status:'unlocked'},
+    {icon:'💡',name:'Lighting',sub:'Locked',status:'locked'},
+    {icon:'👴',name:'Aged Faces',sub:'Locked',status:'locked'},
+  ]},
+  {name:'Animals',icon:'🐾',color:'#4CAF7D',bg:'rgba(76,175,125,.08)',nodes:[
+    {icon:'🐱',name:'Cute Cats',sub:'1 lesson',status:'unlocked'},
+    {icon:'🐕',name:'Dogs',sub:'Locked',status:'locked'},
+    {icon:'🦅',name:'Birds',sub:'Locked',status:'locked'},
+  ]},
+  {name:'Landscapes',icon:'🌄',color:'#5B9CF6',bg:'rgba(91,156,246,.08)',nodes:[
+    {icon:'🌳',name:'Trees',sub:'1 lesson',status:'completed'},
+    {icon:'⛰️',name:'Mountains',sub:'Locked',status:'locked'},
+    {icon:'🌊',name:'Water',sub:'Locked',status:'locked'},
+  ]},
+];
+
+let currentScreen = 'home';
+let currentLesson = null;
+let currentStep = 0;
+let currentTool = 'pen';
+let currentColor = '#F0EDE8';
+let brushSize = 3;
+let isDrawing = false;
+let lastX = 0, lastY = 0;
+let ctx = null;
+let galleryImages = [...GALLERY_DATA];
+let activeCategory = 'All';
+let savedCanvases = [];
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const navBtn = document.getElementById('nav-' + name);
+  if(navBtn) navBtn.classList.add('active');
+  currentScreen = name;
+  if(name === 'progress') {
+    setTimeout(() => { document.getElementById('xp-fill').style.width = '68%'; }, 300);
+    renderSkillTree();
+    renderAchievements();
+  }
+  if(name === 'gallery') renderGallery();
+  if(name === 'home') renderHomeCards();
+  if(name === 'lessons') renderLessons();
+}
+
+function openLesson(id) {
+  let lesson;
+  if(id === 'daily' || id === 'quick') {
+    lesson = LESSONS.find(l => !l.done && !l.locked) || LESSONS[0];
+  } else {
+    lesson = LESSONS.find(l => l.id === id);
+  }
+  if(!lesson || lesson.locked) {
+    showToast('🔒 Complete previous lessons to unlock!');
+    return;
+  }
+  currentLesson = lesson;
+  currentStep = 0;
+  document.getElementById('ld-title-text').textContent = lesson.name;
+  updateStepUI();
+  document.getElementById('lesson-detail').classList.add('open');
+  switchTab('canvas');
+  setTimeout(initCanvas, 100);
+}
+
+function closeLesson() {
+  document.getElementById('lesson-detail').classList.remove('open');
+  document.getElementById('complete-overlay').classList.remove('show');
+}
+
+function updateStepUI() {
+  if(!currentLesson) return;
+  const steps = currentLesson.steps;
+  const step = steps[currentStep];
+  document.getElementById('ld-meta-text').textContent = `Step ${currentStep+1} of ${steps.length}`;
+  document.getElementById('inst-step').textContent = `Step ${currentStep+1}`;
+  document.getElementById('inst-text').textContent = step.inst;
+  // Update step pips
+  let pips = '';
+  steps.forEach((s,i) => {
+    let cls = i < currentStep ? 'done' : i === currentStep ? 'active' : '';
+    pips += `<div class="step-pip ${cls}"></div>`;
+  });
+  document.getElementById('ld-steps').innerHTML = pips;
+  // Update overlay
+  document.getElementById('ref-overlay').innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">${step.svg || ''}</svg>`;
+  // Buttons
+  document.getElementById('btn-prev').disabled = currentStep === 0;
+  document.getElementById('btn-next').textContent = currentStep === steps.length-1 ? 'Finish ✓' : 'Next Step →';
+  // Reference tab
+  document.getElementById('ref-desc').textContent = `Step ${currentStep+1}: ${step.inst}`;
+  document.getElementById('ref-art').innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" width="200" height="200" xmlns="http://www.w3.org/2000/svg" style="opacity:.8">${step.svg || ''}</svg>`;
+  // Tips
+  renderTips();
+}
+
+function nextStep() {
+  if(!currentLesson) return;
+  if(currentStep < currentLesson.steps.length - 1) {
+    currentStep++;
+    updateStepUI();
+    showToast('✓ Step complete! Keep going!');
+  } else {
+    // Lesson complete
+    document.getElementById('complete-overlay').classList.add('show');
+    markLessonDone();
+  }
+}
+
+function prevStep() {
+  if(currentStep > 0) { currentStep--; updateStepUI(); }
+}
+
+function markLessonDone() {
+  if(currentLesson) {
+    currentLesson.done = true;
+    renderHomeCards();
+  }
+}
+
+function saveToGallery() {
+  if(currentLesson) {
+    const step = currentLesson.steps[currentLesson.steps.length-1];
+    galleryImages.unshift({
+      name: currentLesson.name,
+      cat: currentLesson.cat,
+      color: currentLesson.color,
+      svg: step.svg || ''
+    });
+    showToast('🖼️ Saved to Gallery!');
+    closeLesson();
+  }
+}
+
+function initCanvas() {
+  const canvas = document.getElementById('draw-canvas');
+  const area = document.getElementById('canvas-area');
+  canvas.width = area.offsetWidth;
+  canvas.height = area.offsetHeight;
+  ctx = canvas.getContext('2d');
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  canvas.addEventListener('mousedown', startDraw);
+  canvas.addEventListener('mousemove', draw);
+  canvas.addEventListener('mouseup', stopDraw);
+  canvas.addEventListener('mouseleave', stopDraw);
+  canvas.addEventListener('touchstart', startDrawT, {passive:false});
+  canvas.addEventListener('touchmove', drawT, {passive:false});
+  canvas.addEventListener('touchend', stopDraw);
+}
+
+function getPos(e, canvas) {
+  const r = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / r.width;
+  const scaleY = canvas.height / r.height;
+  return { x: (e.clientX - r.left) * scaleX, y: (e.clientY - r.top) * scaleY };
+}
+
+function startDraw(e) {
+  isDrawing = true;
+  const p = getPos(e, e.target);
+  lastX = p.x; lastY = p.y;
+  ctx.beginPath();
+  ctx.moveTo(lastX, lastY);
+}
+
+function draw(e) {
+  if(!isDrawing || !ctx) return;
+  const p = getPos(e, e.target);
+  applyDraw(p.x, p.y);
+}
+
+function startDrawT(e) {
+  e.preventDefault();
+  const t = e.touches[0];
+  isDrawing = true;
+  const r = e.target.getBoundingClientRect();
+  const scaleX = e.target.width / r.width;
+  const scaleY = e.target.height / r.height;
+  lastX = (t.clientX - r.left) * scaleX;
+  lastY = (t.clientY - r.top) * scaleY;
+  ctx.beginPath(); ctx.moveTo(lastX, lastY);
+}
+
+function drawT(e) {
+  e.preventDefault();
+  if(!isDrawing || !ctx) return;
+  const t = e.touches[0];
+  const r = e.target.getBoundingClientRect();
+  const scaleX = e.target.width / r.width;
+  const scaleY = e.target.height / r.height;
+  applyDraw((t.clientX - r.left)*scaleX, (t.clientY - r.top)*scaleY);
+}
+
+function applyDraw(x, y) {
+  if(currentTool === 'eraser') {
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.strokeStyle = 'rgba(0,0,0,1)';
+    ctx.lineWidth = brushSize * 4;
+  } else {
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.strokeStyle = currentColor;
+    ctx.lineWidth = currentTool === 'brush' ? brushSize * 2.5 : brushSize;
+    ctx.globalAlpha = currentTool === 'brush' ? 0.7 : 1;
+  }
+  ctx.lineTo(x, y);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  lastX = x; lastY = y;
+}
+
+function stopDraw() { isDrawing = false; if(ctx) { ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; } }
+
+function clearCanvas() {
+  if(ctx) { const c = document.getElementById('draw-canvas'); ctx.clearRect(0,0,c.width,c.height); }
+}
+
+function setTool(t) {
+  currentTool = t;
+  document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tool-' + t).classList.add('active');
+}
+
+function changeSize(d) { brushSize = Math.max(1, Math.min(20, brushSize + d * 2)); }
+
+function updateRefOpacity(v) {
+  document.getElementById('ref-overlay').style.opacity = v/100;
+}
+
+function switchTab(tab) {
+  ['canvas','reference','tips'].forEach(t => {
+    document.getElementById('tab-' + t).style.display = 'none';
+  });
+  document.getElementById('tab-' + tab).style.display = tab === 'canvas' ? 'flex' : 'block';
+  document.querySelectorAll('.ld-tab').forEach((el,i) => {
+    el.classList.toggle('active', ['canvas','reference','tips'][i] === tab);
+  });
+}
+
+function renderTips() {
+  if(!currentLesson) return;
+  const tips = currentLesson.tips || [];
+  document.getElementById('tips-list').innerHTML = tips.map((t,i) =>
+    `<div style="display:flex;gap:10px;margin-bottom:14px;padding:12px;background:var(--bg3);border:1px solid var(--brd);border-radius:var(--r)">
+      <div style="width:24px;height:24px;background:rgba(245,166,35,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;color:var(--acc);font-weight:700">${i+1}</div>
+      <div style="font-size:13px;color:var(--txt2);line-height:1.5">${t}</div>
+    </div>`
+  ).join('');
+}
+
+const COLORS = ['#F0EDE8','#E8654A','#F5A623','#4CAF7D','#5B9CF6','#7B68EE','#F06292','#2A2A2A','#8B4513','#1A1A2E'];
+
+function renderColorDots() {
+  document.getElementById('color-dots').innerHTML = COLORS.map(c =>
+    `<div class="color-dot ${c===currentColor?'active':''}" style="background:${c};border:2px solid ${c==='#2A2A2A'?'#555':'transparent'}" onclick="setColor('${c}')"></div>`
+  ).join('');
+}
+
+function setColor(c) {
+  currentColor = c;
+  if(currentTool === 'eraser') setTool('pen');
+  renderColorDots();
+}
+
+function renderHomeCards() {
+  const inProgress = LESSONS.filter(l => !l.done && !l.locked).slice(0,4);
+  const popular = LESSONS.filter(l => l.done).slice(0,4);
+  renderCardList('continue-scroll', inProgress);
+  renderCardList('popular-scroll', popular);
+}
+
+function renderCardList(id, lessons) {
+  document.getElementById(id).innerHTML = lessons.map(l => `
+    <div class="lesson-card" onclick="openLesson(${l.id})">
+      <div class="lesson-thumb" style="background:${l.bg}">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" width="80" height="80">${l.steps[0]?.svg || ''}</svg>
+        ${l.locked ? `<div class="lesson-locked"><i class="fas fa-lock"></i><span>Locked</span></div>` : ''}
+      </div>
+      <div class="lesson-progress"><div class="lesson-progress-bar" style="width:${l.done?100:Math.random()>0.5?45:0}%"></div></div>
+      <div class="lesson-info">
+        <div class="lesson-cat" style="color:${l.color}">${l.cat}</div>
+        <div class="lesson-name">${l.name}</div>
+        <div class="lesson-meta">
+          <div class="diff-dots">
+            ${[1,2,3].map(d=>`<div class="diff-dot ${d<=l.lvl?'filled':''}"></div>`).join('')}
+          </div>
+          <span class="lesson-dur">${l.dur}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderLessons() {
+  // Chips
+  document.getElementById('lesson-chips').innerHTML = CATEGORIES.map(c =>
+    `<div class="chip ${activeCategory===c?'active':''}" onclick="filterLessons('${c}')">${c}</div>`
+  ).join('');
+  // List
+  const filtered = activeCategory === 'All' ? LESSONS : LESSONS.filter(l => l.cat.toLowerCase() === activeCategory.toLowerCase());
+  document.getElementById('lesson-list').innerHTML = filtered.map(l => `
+    <div class="lesson-row ${l.locked?'locked':''}" onclick="${l.locked?`showToast('🔒 Complete more lessons to unlock!')` : `openLesson(${l.id})`}">
+      <div class="lesson-row-thumb" style="background:${l.bg}">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" width="48" height="48">${l.steps[0]?.svg || ''}</svg>
+      </div>
+      <div class="lesson-row-info">
+        <div class="lesson-row-name">${l.name}</div>
+        <div class="lesson-row-meta">
+          <span class="lesson-row-cat" style="color:${l.color}">${l.cat}</span>
+          <span class="lesson-row-dur">${l.dur}</span>
+        </div>
+      </div>
+      <div class="lesson-row-right">
+        <div class="xp-pill">+${l.xp} XP</div>
+        ${l.done ? '<div class="done-check">✓</div>' : l.locked ? '<i class="fas fa-lock" style="color:var(--txt3);font-size:14px"></i>' : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterLessons(cat) {
+  activeCategory = cat;
+  renderLessons();
+}
+
+function renderSkillTree() {
+  document.getElementById('skill-tree').innerHTML = SKILLS.map(sc => `
+    <div class="skill-cat">
+      <div class="skill-cat-header">
+        <div class="skill-cat-icon" style="background:${sc.bg}">${sc.icon}</div>
+        <div>
+          <div class="skill-cat-name">${sc.name}</div>
+          <div class="skill-cat-prog">${sc.nodes.filter(n=>n.status==='completed').length}/${sc.nodes.length} mastered</div>
+        </div>
+      </div>
+      <div class="skill-nodes">
+        ${sc.nodes.map(n => `
+          <div class="skill-node ${n.status}" onclick="${n.status!=='locked'?`showToast('Opening ${n.name}...')`:``}">
+            <span class="skill-node-icon">${n.icon}</span>
+            <div class="skill-node-name">${n.name}</div>
+            <div class="skill-node-sub">${n.sub}</div>
+            <div class="skill-node-badge">${n.status==='completed'?'✅':n.status==='unlocked'?'⭐':''}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderAchievements() {
+  document.getElementById('achievements').innerHTML = ACHIEVEMENTS.map(a => `
+    <div class="achievement ${a.earned?'earned':''}">
+      <div class="ach-icon" style="background:${a.bg}">${a.icon}</div>
+      <div class="ach-info">
+        <div class="ach-name">${a.name}</div>
+        <div class="ach-desc">${a.desc}</div>
+      </div>
+      ${a.earned ? '<div class="ach-check">✓</div>' : '<div style="font-size:12px;color:var(--txt3)">🔒</div>'}
+    </div>
+  `).join('');
+}
+
+function renderGallery() {
+  const filters = ['All','Portraits','Animals','Landscapes','Fundamentals'];
+  document.getElementById('gallery-filter').innerHTML = filters.map(f =>
+    `<button class="gf-btn ${f==='All'?'active':''}" onclick="filterGallery(this,'${f}')">${f}</button>`
+  ).join('');
+  document.getElementById('gallery-grid').innerHTML =
+    `<div class="gallery-item gallery-add" onclick="showToast('📷 Upload feature coming soon!')">
+      <i class="fas fa-plus"></i><span>Add artwork</span>
+    </div>` +
+    galleryImages.map(g => `
+      <div class="gallery-item" style="background:#1A1A1A">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">${g.svg}</svg>
+        <div class="gallery-overlay">
+          <i class="fas fa-share-alt" style="font-size:20px;color:#fff"></i>
+          <span>${g.name}</span>
+        </div>
+      </div>
+    `).join('');
+}
+
+function filterGallery(btn, cat) {
+  document.querySelectorAll('.gf-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// Init
+renderColorDots();
+renderHomeCards();
+renderLessons();
+renderGallery();
+
+// Animate XP bar on load
+setTimeout(() => {
+  const fill = document.getElementById('xp-fill');
+  if(fill && currentScreen === 'progress') fill.style.width = '68%';
+}, 500);
+</script>
+</body>
+</html>
